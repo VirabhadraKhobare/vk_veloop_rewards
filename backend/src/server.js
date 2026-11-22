@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
+const path = require("path");
 const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/auth");
 const rewardsRoutes = require("./routes/rewards");
@@ -53,6 +54,11 @@ const authLimiter = rateLimit({
 });
 
 app.use("/api/auth", authLimiter, authRoutes);
+// Serve locally uploaded avatars (profile pictures chosen from the user's device).
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "..", "uploads"), { maxAge: "7d" }),
+);
 app.use("/api/rewards", rewardsRoutes);
 app.use("/api/achievements", achievementsRoutes);
 app.use("/api/referrals", referralsRoutes);

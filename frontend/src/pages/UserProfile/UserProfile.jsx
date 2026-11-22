@@ -4,6 +4,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   BadgeCheck,
+  Camera,
   Check,
   Clapperboard,
   Coins,
@@ -69,6 +70,93 @@ function rewardBadge(type) {
     xp: ["XP", "green"],
   };
   return map[type] || ["+", "green"];
+}
+
+function resolveAvatar(url) {
+  if (!url) return "";
+  if (/^https?:/i.test(url)) return url;
+  return url.startsWith("/") ? url : `/${url}`;
+}
+
+function AvatarPicker({ avatarUrl, onUploaded }) {
+  const inputRef = useRef(null);
+  const [preview, setPreview] = useState(() => resolveAvatar(avatarUrl));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const latestUrl = useRef(avatarUrl);
+  useEffect(() => {
+    latestUrl.current = avatarUrl;
+    setPreview(resolveAvatar(avatarUrl));
+  }, [avatarUrl]);
+  async function choose(file) {
+    if (!file) return;
+    setError("");
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file (JPG, PNG, WEBP or GIF).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image is too large — max 5 MB.");
+      return;
+    }
+    setPreview(URL.createObjectURL(file));
+    setBusy(true);
+    try {
+      const response = await authApi.uploadAvatar(file);
+      const next = resolveAvatar(response.data.data.avatarUrl);
+      setPreview(next);
+      latestUrl.current = next;
+      onUploaded?.(response.data.data);
+    } catch (uploadError) {
+      setPreview(resolveAvatar(latestUrl.current));
+      setError(getErrorMessage(uploadError));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="vp-avatar-pick">
+      <div className={`vp-pick-frame ${busy ? "busy" : ""}`}>
+        {preview ? <img src={preview} alt="Avatar preview" /> : <UserRound size={34} />}
+        <button
+          type="button"
+          className="vp-pick-btn"
+          title="Upload picture from your device"
+          aria-label="Upload picture from your device"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Camera size={14} />
+          <span>{busy ? "Uploading…" : "Change"}</span>
+        </button>
+      </div>
+      <div className="vp-pick-meta">
+        <strong>Profile picture</strong>
+        <small>
+          JPG, PNG, WEBP or GIF · max 5 MB · picked from your computer or device
+        </small>
+        <button
+          type="button"
+          className="vp-pick-cta"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+        >
+          <Camera size={14} /> Add picture from device
+        </button>
+        {error && <em className="vp-pick-error">{error}</em>}
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        hidden
+        onChange={(event) => {
+          choose(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+    </div>
+  );
 }
 
 function useCountUp(target) {
@@ -173,6 +261,7 @@ export default function UserProfile({
   setForm,
   onEdit,
   onSave,
+  onAvatarUpdated,
   saving,
   message,
 }) {
@@ -250,34 +339,45 @@ export default function UserProfile({
       )}
       {editing && (
         <form className="vp-card vp-form vp-rise" onSubmit={onSave}>
-          <input
-            aria-label="Full name"
-            placeholder="Full name"
-            value={form.fullName}
-            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-            minLength="2"
-            maxLength="100"
-            required
-          />
-          <input
-            aria-label="Username"
-            placeholder="Username"
-            value={form.username}
-            onChange={(e) => setForm({ ...form, username: e.target.value })}
-            pattern="[a-zA-Z0-9_]{3,30}"
-            required
-          />
-          <input
-            aria-label="Avatar URL"
-            placeholder="Avatar URL (optional)"
-            type="url"
-            value={form.avatarUrl}
-            onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
-            maxLength="500"
-          />
-          <button className="vp-btn" type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </button>
+          <div className="vp-form-avatar">
+            <AvatarPicker
+              avatarUrl={form.avatarUrl || profile?.avatarUrl}
+              onUploaded={(updatedUser) => {
+                setForm({ ...form, avatarUrl: updatedUser.avatarUrl });
+                onAvatarUpdated?.(updatedUser);
+              }}
+            />
+          </div>
+          <div className="vp-form-fields">
+            <input
+              aria-label="Full name"
+              placeholder="Full name"
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              minLength="2"
+              maxLength="100"
+              required
+            />
+            <input
+              aria-label="Username"
+              placeholder="Username"
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
+              pattern="[a-zA-Z0-9_]{3,30}"
+              required
+            />
+            <input
+              aria-label="Avatar URL"
+              placeholder="Or paste an image URL (optional)"
+              type="url"
+              value={form.avatarUrl}
+              onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
+              maxLength="500"
+            />
+            <button className="vp-btn" type="submit" disabled={saving}>
+              {saving ? "Saving…" : "Save"}
+            </button>
+          </div>
         </form>
       )}
 
@@ -398,7 +498,7 @@ export default function UserProfile({
             <p className="vp-empty">Nothing yet</p>
           ) : (
             <ul className="vp-list">
-              {activity.slice(0, 6).map((a) => {
+              {activity.map((a) => {
                 const pos = Number(a.amount) >= 0;
                 return (
                   <li key={a.id || a._id}>

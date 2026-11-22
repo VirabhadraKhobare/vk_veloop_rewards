@@ -5,6 +5,7 @@ const User = require("../models/User");
 const Withdrawal = require("../models/Withdrawal");
 const RewardTransaction = require("../models/RewardTransaction");
 const AdminAuditLog = require("../models/AdminAuditLog");
+const Referral = require("../models/Referral");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
 
 const router = express.Router();
@@ -139,6 +140,26 @@ router.patch("/users/:id/status", async (req, res, next) => {
       newValue: { status: user.status },
     });
     return res.json({ success: true, data: { id: user._id, status: user.status } });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+// All reward transactions across the platform (newest first).
+router.get("/transactions", async (req, res, next) => {
+  try {
+    const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 25, 1), 100);
+    const filter = {};
+    if (["ve", "sve", "gems", "tokens", "xp"].includes(req.query.type)) filter.type = req.query.type;
+    const [items, total, typeTotals] = await Promise.all([
+      RewardTransaction.find(filter).populate("user", "fullName username email").sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      RewardTransaction.countDocuments(filter),
+      RewardTransaction.aggregate([
+        { $group: { _id: "$type", total: { $sum: "$amount" }, count: { $sum: 1 } } },
+      ]),
+    ]);
+    return res.json({ success: true, data: { items, page, limit, total, pages: Math.ceil(total / limit), typeTotals } });
   } catch (error) {
     return next(error);
   }

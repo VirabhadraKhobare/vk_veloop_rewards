@@ -1,5 +1,8 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 const { z } = require("zod");
 const User = require("../models/User");
 const Referral = require("../models/Referral");
@@ -13,6 +16,68 @@ const {
 } = require("../middleware/auth");
 
 const router = express.Router();
+
+// ---- avatar upload (from the user's device) ----
+const avatarDir = path.join(__dirname, "..", "..", "uploads", "avatars");
+fs.mkdirSync(avatarDir, { recursive: true });
+const ALLOWED_MIME = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+};
+const avatarUpload = multer({
+  storage: multer.diskStorage({
+    destination: avatarDir,
+    filename: (req, file, cb) => {
+      const ext = ALLOWED_MIME[file.mimetype] || ".jpg";
+      cb(null, `${req.user._id}_${Date.now()}${ext}`);
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  fileFilter: (req, file, cb) => {
+    if (ALLOWED_MIME[file.mimetype]) return cb(null, true);
+    cb(new Error("Only JPG, PNG, WEBP or GIF images are allowed"));
+  },
+});
+
+router.post(
+  "/me/avatar",
+  requireAuth,
+  (req, res, next) => {
+    avatarUpload.single("avatar")(req, res, (error) => {
+      if (error) {
+        const message = /file/i.test(error.message)
+          ? error.message
+          : "Avatar must be an image under 5 MB (JPG, PNG, WEBP or GIF)";
+        return res.status(400).json({ success: false, message });
+      }
+      return next();
+    });
+  },
+  async (req, res, next) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: "No image file received" });
+      }
+      const previous = req.user.avatarUrl;
+      // remove the old local avatar so the uploads folder does not grow forever
+      if (previous && previous.startsWith("/uploads/avatars/")) {
+        const oldPath = path.join(__dirname, "..", "..", previous);
+        fs.promises.unlink(oldPath).catch(() => {});
+      }
+      const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+      const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: { avatarUrl } },
+        { new: true, runValidators: true },
+      );
+      return res.status(200).json({ success: true, data: user.toSafeObject() });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().max(254),

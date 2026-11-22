@@ -51,7 +51,13 @@ body :is(h1,h2,h3,strong){color:inherit}
 .vp-action-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);transition:.25s}
 a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:hover .vp-action-icon{background:var(--c);color:#0b0d17;transform:scale(1.1) rotate(-6deg)}
 .vp-action em{position:absolute;top:8px;right:8px;font-size:.62rem;font-style:normal;padding:2px 7px;border-radius:99px;background:var(--surface-muted);color:var(--muted)}button.vp-action:disabled{opacity:.7;cursor:not-allowed}
-.vp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.vp-grid>.vp-card{display:flex;flex-direction:column;align-self:start;height:fit-content}
+.vp-grid>.vp-card .vp-list{flex:1;overflow-y:auto;max-height:300px;min-height:0;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.vp-grid>.vp-card .vp-list::-webkit-scrollbar{width:6px}
+.vp-grid>.vp-card .vp-list::-webkit-scrollbar-track{background:transparent}
+.vp-grid>.vp-card .vp-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+.vp-grid>.vp-card .vp-list::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 .vp-card{padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);transition:border-color .25s,transform .25s}
 .vp-card:hover{border-color:var(--line-strong)}
 .vp-card header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.vp-card h3{margin:0;font-size:1rem;font-weight:700;display:inline-flex;align-items:center;gap:7px}.vp-card header span{color:var(--muted);font-size:.82rem}
@@ -174,3 +180,159 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 /* admin tables: horizontal scroll on small screens */
 .admin-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .admin-table{min-width:560px}
+
+/* ==========================================================================
+   Admin panel — professional console theme
+   ========================================================================== */
+.admin-page{display:grid;gap:18px;max-width:1200px;margin:0 auto;width:100%}
+.admin-page .panel{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 40%),var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);transition:border-color .25s}
+.admin-page .panel:hover{border-color:var(--line-strong)}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.panel-heading h2{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:8px}
+.admin-page select,.admin-filters select,.admin-filters input{padding:9px 12px;border-radius:12px;font:inherit;font-size:.85rem}
+
+/* KPI cards */
+.admin-stat-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+.ad-card{position:relative;overflow:hidden;display:grid;gap:4px;padding:18px;border-radius:18px;animation:vp-up .6s both;animation-delay:calc(var(--i,0)*70ms);transition:transform .25s,box-shadow .25s}
+.ad-card:hover{transform:translateY(-4px)}
+.ad-card::after{content:"";position:absolute;top:-45%;right:-25%;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--ad-glow,rgba(139,92,246,.25)),transparent 70%)}
+.ad-card-head{display:flex;align-items:center;gap:9px}
+.ad-card-head span:last-child{color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.09em}
+.ad-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--ad-tint,rgba(139,92,246,.16));color:var(--ad-c,var(--violet))}
+.ad-card strong{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.ad-card small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.76rem}
+.ad-dot{width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;box-shadow:0 0 8px var(--success)}
+.ad-users{--ad-c:var(--violet);--ad-tint:rgba(139,92,246,.16);--ad-glow:rgba(139,92,246,.3)}
+.ad-wd{--ad-c:var(--gold);--ad-tint:rgba(251,191,36,.16);--ad-glow:rgba(251,191,36,.28)}
+.ad-tok{--ad-c:var(--blue);--ad-tint:rgba(56,189,248,.16);--ad-glow:rgba(56,189,248,.28)}
+.ad-xp{--ad-c:var(--green);--ad-tint:rgba(74,222,128,.16);--ad-glow:rgba(74,222,128,.28)}
+
+/* vault strip */
+.ad-vault{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.ad-vault-cell{display:grid;gap:3px;padding:14px 16px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);animation:vp-up .6s both;animation-delay:calc(var(--i,0)*70ms)}
+.ad-vault-cell small{color:var(--muted);font-size:.66rem;font-weight:700;letter-spacing:.08em}
+.ad-vault-cell strong{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;color:#c4b5fd}
+
+/* tables */
+.admin-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.admin-table th{text-align:left;padding:10px 12px;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--line-strong)}
+.admin-table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.admin-table tbody tr{transition:background .2s}
+.admin-table tbody tr:hover{background:var(--surface-soft)}
+.admin-table tbody tr:last-child td{border-bottom:0}
+.admin-table td strong{display:block;font-size:.88rem}
+.admin-table td small{color:var(--muted)}
+.ad-desc{max-width:340px;color:var(--muted);line-height:1.4}
+.ad-mini{min-width:420px}
+.ad-empty{color:var(--muted);text-align:center;padding:14px;font-style:italic}
+
+/* type chips */
+.ad-type{display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:800;letter-spacing:.06em;background:var(--surface-muted);color:var(--muted)}
+.ad-ve{background:rgba(139,92,246,.16);color:#c4b5fd}
+.ad-sve{background:rgba(56,189,248,.16);color:var(--blue)}
+.ad-gems{background:rgba(244,114,182,.16);color:var(--pink)}
+.ad-tokens{background:rgba(251,191,36,.16);color:var(--gold)}
+.ad-xp{background:rgba(74,222,128,.16);color:var(--green)}
+.ad-tx-totals{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ad-type-chip{display:grid;gap:2px;padding:10px 16px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--line)}
+.ad-type-chip span{font-size:.64rem;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.ad-type-chip b{font-variant-numeric:tabular-nums;font-size:.95rem}
+.ad-type-chip small{color:var(--muted);font-size:.68rem}
+
+/* user detail */
+.admin-detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.ad-subcard{padding:16px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.ad-subcard h4{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.ad-subcard h4 svg{color:var(--violet)}
+
+/* grant form */
+.admin-grant-form{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;align-items:end}
+.admin-grant-form label{display:grid;gap:6px;font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.admin-grant-form input,.admin-grant-form select{padding:11px 13px;font-size:.88rem}
+.admin-muted{color:var(--muted);font-size:.85rem;margin:0 0 12px}
+.page-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.page-actions p{margin:0;color:var(--muted);font-size:.85rem}
+.record-row b.positive{color:var(--success)}
+.record-row b.negative{color:var(--danger)}
+.admin-table b.positive{color:var(--success)}
+.admin-table b.negative{color:var(--danger)}
+
+@media(max-width:1024px){.admin-stat-grid{grid-template-columns:repeat(2,1fr)}.ad-vault{grid-template-columns:repeat(3,1fr)}.admin-detail-cols{grid-template-columns:1fr}.admin-grant-form{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.admin-stat-grid,.ad-vault,.admin-grant-form{grid-template-columns:1fr 1fr}.ad-vault-cell:last-child{grid-column:1/-1}}
+
+/* ==========================================================================
+   Profile avatar picker — upload a picture from your computer / device
+   ========================================================================== */
+.vp-form{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+.vp-form-avatar{display:grid;justify-items:center}
+.vp-form-fields{display:grid;gap:10px}
+.vp-pick-frame{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:var(--surface-soft);border:2px solid var(--line-strong);overflow:hidden;color:var(--muted-2)}
+.vp-pick-frame img{width:100%;height:100%;object-fit:cover}
+.vp-pick-frame.busy::after{content:"";position:absolute;inset:0;background:rgba(7,8,15,.55);backdrop-filter:blur(2px)}
+.vp-pick-btn{position:absolute;bottom:-6px;right:-14px;z-index:1;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;border:2px solid var(--surface);background:linear-gradient(135deg,#8b5cf6,#6d44d8);color:#fff;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 6px 18px rgba(139,92,246,.4)}
+.vp-pick-btn:hover{transform:translateY(-2px) scale(1.04)}
+.vp-pick-btn:disabled{opacity:.6;cursor:wait}
+.vp-pick-meta{display:grid;gap:6px;margin-top:12px;justify-items:center;text-align:center}
+.vp-pick-meta strong{font-size:.85rem}
+.vp-pick-meta small{color:var(--muted);font-size:.72rem;line-height:1.5}
+.vp-pick-cta{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;border:1px dashed var(--violet);background:rgba(139,92,246,.1);color:#c4b5fd;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:.2s}
+.vp-pick-cta:hover{background:rgba(139,92,246,.2);transform:translateY(-2px)}
+.vp-pick-cta:disabled{opacity:.6;cursor:wait}
+.vp-pick-error{font-style:normal;color:var(--danger);font-size:.75rem;background:var(--danger-bg);padding:6px 10px;border-radius:10px}
+@media(max-width:760px){.vp-form{grid-template-columns:1fr}.vp-form-avatar{justify-items:center}}
+
+/* Withdrawal history rows — professional list items */
+.record-row.wd-row{display:flex;align-items:center;gap:12px}
+.wd-row-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(139,92,246,.14);color:#c4b5fd}
+.wd-row-body{flex:1;min-width:0;display:grid;gap:2px}
+.wd-row-body strong{font-size:.88rem}
+.wd-row-body span{color:var(--muted);font-size:.78rem}
+.wd-row-body em{font-style:normal;color:var(--danger);font-size:.74rem;background:var(--danger-bg);padding:4px 9px;border-radius:9px;width:fit-content}
+.record-row .status-pill{flex:none}
+
+/* Admin action confirmation modal */
+.ad-modal-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(5,6,12,.7);backdrop-filter:blur(4px);animation:vp-up .25s both}
+.ad-modal{width:min(480px,100%);display:grid;gap:14px;padding:24px;border-radius:20px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.ad-modal h3{margin:0;font-size:1.05rem;font-weight:800}
+.ad-modal-note{margin:0;color:var(--muted);font-size:.83rem;line-height:1.5}
+.ad-modal label{display:grid;gap:6px;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ad-modal textarea{resize:vertical;padding:11px 13px;font:inherit;font-size:.88rem;border-radius:12px}
+.ad-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
+.primary-button.danger{background:linear-gradient(135deg,#ef4444,#dc2626)!important}
+.primary-button.danger:hover{filter:brightness(1.1)}
+.ad-modal .form-notice{margin:0}
+
+/* ==========================================================================
+   Auto vertical scroll for long card lists — capped at 5 visible rows
+   ========================================================================== */
+.record-list{--rows:5;--row-h:56px;max-height:calc(var(--rows) * var(--row-h));overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;scroll-snap-type:y proximity;-webkit-overflow-scrolling:touch}
+.record-list > *{scroll-snap-align:start}
+.record-list::-webkit-scrollbar{width:6px}
+.record-list::-webkit-scrollbar-track{background:transparent}
+.record-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;transition:background .2s}
+.record-list::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+/* sub-card lists (admin user detail) show 6 rows */
+.ad-subcard .record-list{--rows:6;--row-h:52px}
+/* reward-transaction rows are taller; keep the same overall fit */
+.record-list .record-row{min-height:48px}
+
+/* ==========================================================================
+   Admin panel tables — auto vertical scroll after 6 rows, sticky header
+   ========================================================================== */
+.admin-table-wrap{--rows:6;max-height:unset}
+.admin-page .admin-table-wrap:not(.ad-fluid){
+  max-height:calc(var(--rows) * 49px + 41px); /* 6 body rows (~49px each) + header (~41px) */
+  overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
+  border-radius:12px;
+}
+.admin-page .admin-table-wrap::-webkit-scrollbar{width:6px}
+.admin-page .admin-table-wrap::-webkit-scrollbar-track{background:transparent}
+.admin-page .admin-table-wrap::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+.admin-page .admin-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+/* keep the column header visible while scrolling a long table */
+.admin-page .admin-table thead th{position:sticky;top:0;z-index:1;background:var(--surface);box-shadow:inset 0 -1px 0 var(--line-strong)}
+/* user-detail sub-cards: smaller rows, 6 visible */
+.ad-subcard .admin-table-wrap{max-height:calc(6 * 41px + 37px)}
+.ad-subcard .admin-table td{padding:8px 10px}
+/* audit activity already scrolls via .record-list (5 rows) */

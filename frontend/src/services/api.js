@@ -15,6 +15,13 @@ export const authApi = {
   register: (details) => api.post("/auth/register", details),
   logout: () => api.post("/auth/logout"),
   updateProfile: (details) => api.patch("/auth/me", details),
+  uploadAvatar: (file) => {
+    const data = new FormData();
+    data.append("avatar", file);
+    return api.post("/auth/me/avatar", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
 };
 
 export const profileApi = {
@@ -52,6 +59,7 @@ export const adminApi = {
   updateWithdrawal: (id, details) => api.patch(`/admin/withdrawals/${id}`, details),
   grantTrialTokens: (details) => api.post("/admin/rewards/grant-trial", details),
   auditLogs: (params) => api.get("/admin/audit-logs", { params }),
+  transactions: (params) => api.get("/admin/transactions", { params }),
 };
 
 export default api;

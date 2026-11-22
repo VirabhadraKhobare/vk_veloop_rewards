@@ -329,7 +329,16 @@ function AdminPage() {
     (params) => adminApi.auditLogs({ page: 1, limit: 25, ...params }),
     { items: [], total: 0 },
   );
+  const transactions = useRequest(
+    (params) => adminApi.transactions({ page: 1, limit: 25, ...params }),
+    { items: [], total: 0, pages: 0, typeTotals: [] },
+  );
   const [selectedUser, setSelectedUser] = useState(null);
+  const [actionDialog, setActionDialog] = useState(null); // {type:'user-status'|'withdrawal', item, status, title, actionLabel, danger}
+  const [actionReason, setActionReason] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [actionBusy, setActionBusy] = useState(false);
+  const [txType, setTxType] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [grantForm, setGrantForm] = useState({ tokens: "50", scope: "active", reason: "Free trial tokens for testing" });
@@ -341,6 +350,7 @@ function AdminPage() {
       dashboard.reload();
       withdrawalState.reload();
       auditLogs.reload();
+      transactions.reload({ type: txType });
     }, 30000);
     return () => window.clearInterval(timer);
     // Admin data refreshes on a bounded interval while this page is open.
@@ -352,6 +362,7 @@ function AdminPage() {
     users.reload({ search, status: statusFilter });
     withdrawalState.reload();
     auditLogs.reload();
+    transactions.reload({ type: txType });
   }
 
   async function inspectUser(id) {
@@ -366,20 +377,16 @@ function AdminPage() {
 
   async function changeUserStatus(user) {
     const nextStatus = user.status === "active" ? "suspended" : "active";
-    const reason = window.prompt(`Reason to mark this user ${nextStatus}:`);
-    if (!reason) return;
-    setBusy(true);
-    setNotice("");
-    try {
-      await adminApi.updateUserStatus(user._id, { status: nextStatus, reason });
-      setNotice("User status updated and recorded in the audit log.");
-      refresh();
-      if (selectedUser?.user?._id === user._id) inspectUser(user._id);
-    } catch (error) {
-      setNotice(getErrorMessage(error));
-    } finally {
-      setBusy(false);
-    }
+    setActionReason("");
+    setActionError("");
+    setActionDialog({
+      type: "user-status",
+      item: user,
+      status: nextStatus,
+      title: nextStatus === "suspended" ? `Suspend ${user.fullName}?` : `Restore ${user.fullName}?`,
+      actionLabel: nextStatus === "suspended" ? "Suspend user" : "Restore user",
+      danger: nextStatus === "suspended",
+    });
   }
 
   async function grantTrialTokens(event) {
@@ -411,24 +418,48 @@ function AdminPage() {
   }
 
   async function changeWithdrawal(item, status) {
-    const reason = window.prompt(
-      `Reason for marking this withdrawal ${status}:`,
-    );
-    if (!reason) return;
-    setBusy(true);
-    setNotice("");
+    setActionReason("");
+    setActionError("");
+    setActionDialog({
+      type: "withdrawal",
+      item,
+      status,
+      title: `${status.charAt(0).toUpperCase()}${status.slice(1)} withdrawal ${item.referenceId}?`,
+      actionLabel: status === "rejected" ? "Reject withdrawal" : `Mark ${status}`,
+      danger: status === "rejected",
+    });
+  }
+
+  async function confirmAction(event) {
+    event.preventDefault();
+    const dialog = actionDialog;
+    if (!dialog) return;
+    const reason = actionReason.trim();
+    if (reason.length < 3) {
+      setActionError("Give a short reason (min 3 characters) for the audit log.");
+      return;
+    }
+    setActionBusy(true);
+    setActionError("");
     try {
-      await adminApi.updateWithdrawal(item._id, { status, reason });
-      setNotice(
-        status === "completed"
-          ? `Withdrawal ${item.referenceId} marked completed — ${item.amount} tokens deducted from the user's wallet.`
-          : `Withdrawal ${item.referenceId} marked ${status}${status === "rejected" ? " — reserved tokens returned to the user" : ""}.`,
-      );
+      if (dialog.type === "user-status") {
+        await adminApi.updateUserStatus(dialog.item._id, { status: dialog.status, reason });
+        setNotice(`${dialog.item.fullName} is now ${dialog.status} — recorded in the audit log.`);
+        if (selectedUser?.user?._id === dialog.item._id) inspectUser(dialog.item._id);
+      } else {
+        await adminApi.updateWithdrawal(dialog.item._id, { status: dialog.status, reason });
+        setNotice(
+          dialog.status === "completed"
+            ? `Withdrawal ${dialog.item.referenceId} marked completed — ${dialog.item.amount} tokens deducted from the user's wallet.`
+            : `Withdrawal ${dialog.item.referenceId} marked ${dialog.status}${dialog.status === "rejected" ? " — reserved tokens returned to the user" : ""}.`,
+        );
+      }
+      setActionDialog(null);
       refresh();
     } catch (error) {
-      setNotice(getErrorMessage(error));
+      setActionError(getErrorMessage(error));
     } finally {
-      setBusy(false);
+      setActionBusy(false);
     }
   }
 
@@ -455,29 +486,36 @@ function AdminPage() {
       )}
       <StateMessage {...dashboard}>
         <section className="stat-grid admin-stat-grid">
-          <article className="stat-card">
-            <span>USERS</span>
-            <strong>{dashboard.data.users.total}</strong>
+          <article className="stat-card ad-card ad-users">
+            <div className="ad-card-head"><span className="ad-ico"><Users size={18} /></span><span>USERS</span></div>
+            <strong>{formatNumber(dashboard.data.users.total)}</strong>
             <small>
-              {dashboard.data.users.active} active ·{" "}
-              {dashboard.data.users.suspended} suspended
+              <em className="ad-dot ok" /> {dashboard.data.users.active} active · {dashboard.data.users.suspended} suspended
             </small>
           </article>
-          <article className="stat-card">
-            <span>PENDING WITHDRAWALS</span>
-            <strong>{dashboard.data.withdrawals.pending}</strong>
+          <article className="stat-card ad-card ad-wd">
+            <div className="ad-card-head"><span className="ad-ico"><Clock3 size={18} /></span><span>PENDING WITHDRAWALS</span></div>
+            <strong>{formatNumber(dashboard.data.withdrawals.pending)}</strong>
             <small>{dashboard.data.withdrawals.total} total requests</small>
           </article>
-          <article className="stat-card">
-            <span>TOTAL TOKENS</span>
+          <article className="stat-card ad-card ad-tok">
+            <div className="ad-card-head"><span className="ad-ico"><Coins size={18} /></span><span>TOTAL TOKENS</span></div>
             <strong>{formatNumber(dashboard.data.walletTotals.tokens)}</strong>
-            <small>From persisted wallets</small>
+            <small>Across all persisted wallets</small>
           </article>
-          <article className="stat-card">
-            <span>TOTAL XP</span>
+          <article className="stat-card ad-card ad-xp">
+            <div className="ad-card-head"><span className="ad-ico"><Zap size={18} /></span><span>TOTAL XP</span></div>
             <strong>{formatNumber(dashboard.data.walletTotals.xp)}</strong>
-            <small>From persisted wallets</small>
+            <small>Across all persisted wallets</small>
           </article>
+        </section>
+        <section className="ad-vault">
+          {["ve", "sve", "gems", "tokens", "xp"].map((key, i) => (
+            <div className="ad-vault-cell" key={key} style={{ "--i": i }}>
+              <small>{key.toUpperCase()} IN CIRCULATION</small>
+              <strong>{formatNumber(dashboard.data.walletTotals[key] || 0)}</strong>
+            </div>
+          ))}
         </section>
       </StateMessage>
       <section className="panel">
@@ -575,18 +613,67 @@ function AdminPage() {
               .filter(([key]) =>
                 ["ve", "sve", "gems", "tokens", "xp"].includes(key),
               )
-              .map(([key, value]) => (
-                <div className="stat-card" key={key}>
-                  <span>{key.toUpperCase()}</span>
+              .map(([key, value], i) => (
+                <div className="stat-card ad-card" key={key} style={{ "--i": i }}>
+                  <div className="ad-card-head"><span className="ad-ico"><Gem size={16} /></span><span>{key.toUpperCase()}</span></div>
                   <strong>{formatNumber(value)}</strong>
                 </div>
               ))}
           </div>
-          <p className="admin-muted">
-            {selectedUser.transactions.length} reward transactions ·{" "}
-            {selectedUser.referrals.length} referrals ·{" "}
-            {selectedUser.withdrawals.length} withdrawals
-          </p>
+          <div className="admin-detail-cols">
+            <div className="ad-subcard">
+              <h4><Clock3 size={14} /> Reward transactions ({selectedUser.transactions.length})</h4>
+              <div className="admin-table-wrap">
+                <table className="admin-table ad-mini">
+                  <thead><tr><th>Description</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+                  <tbody>
+                    {selectedUser.transactions.length === 0 && (
+                      <tr><td colSpan="4" className="ad-empty">No transactions for this user.</td></tr>
+                    )}
+                    {selectedUser.transactions.map((tx) => (
+                      <tr key={tx._id}>
+                        <td className="ad-desc">{tx.description}</td>
+                        <td><span className={`ad-type ad-${tx.type}`}>{tx.type.toUpperCase()}</span></td>
+                        <td><b className={tx.amount >= 0 ? "positive" : "negative"}>{tx.amount >= 0 ? "+" : ""}{formatNumber(tx.amount)}</b></td>
+                        <td>{formatDateTime(tx.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="ad-subcard">
+              <h4><Send size={14} /> Withdrawals ({selectedUser.withdrawals.length})</h4>
+              <div className="admin-table-wrap">
+                <table className="admin-table ad-mini">
+                  <thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                  <tbody>
+                    {selectedUser.withdrawals.length === 0 && (
+                      <tr><td colSpan="4" className="ad-empty">No withdrawals for this user.</td></tr>
+                    )}
+                    {selectedUser.withdrawals.map((wd) => (
+                      <tr key={wd._id}>
+                        <td>{wd.referenceId}</td>
+                        <td>{formatNumber(wd.amount)} tokens</td>
+                        <td><span className={`status-pill ${wd.status}`}>{wd.status}</span></td>
+                        <td>{formatDateTime(wd.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <h4><Users size={14} /> Referrals ({selectedUser.referrals.length})</h4>
+              <div className="record-list">
+                {selectedUser.referrals.length === 0 && <p className="ad-empty">No referrals yet.</p>}
+                {selectedUser.referrals.map((rf) => (
+                  <div className="record-row" key={rf._id}>
+                    <div><strong>Referral {rf.status || "recorded"}</strong><span>{formatDate(rf.createdAt)}</span></div>
+                    <b className={rf.status === "successful" ? "positive" : ""}>{rf.status || "—"}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </section>
       )}
       <section className="panel">
@@ -643,6 +730,67 @@ function AdminPage() {
             {busy ? "Granting..." : "Grant tokens"}
           </button>
         </form>
+      </section>
+      <section className="panel">
+        <div className="panel-heading">
+          <h2>Platform reward transactions</h2>
+          <select
+            aria-label="Filter platform transactions by type"
+            value={txType}
+            onChange={(event) => {
+              setTxType(event.target.value);
+              transactions.reload(event.target.value ? { type: event.target.value } : {});
+            }}
+          >
+            <option value="">All types</option>
+            <option value="ve">VE</option>
+            <option value="sve">SVE</option>
+            <option value="gems">Gems</option>
+            <option value="tokens">Tokens</option>
+            <option value="xp">XP</option>
+          </select>
+        </div>
+        <div className="ad-tx-totals">
+          {(transactions.data.typeTotals || []).map((t) => (
+            <div key={t._id} className={`ad-type-chip ad-${t._id}`}>
+              <span>{t._id.toUpperCase()}</span>
+              <b>{t.total >= 0 ? "+" : ""}{formatNumber(t.total)}</b>
+              <small>{formatNumber(t.count)} entries</small>
+            </div>
+          ))}
+        </div>
+        <StateMessage
+          {...transactions}
+          empty="No reward transactions recorded on the platform yet."
+        >
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Description</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.data.items.map((item) => (
+                  <tr key={item._id}>
+                    <td>
+                      <strong>{item.user?.fullName || "Unknown user"}</strong>
+                      <small>{item.user?.username ? `@${item.user.username}` : item.user?.email || ""}</small>
+                    </td>
+                    <td className="ad-desc">{item.description}</td>
+                    <td><span className={`ad-type ad-${item.type}`}>{item.type.toUpperCase()}</span></td>
+                    <td><b className={item.amount >= 0 ? "positive" : "negative"}>{item.amount >= 0 ? "+" : ""}{formatNumber(item.amount)}</b></td>
+                    <td>{formatDateTime(item.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </StateMessage>
       </section>
       <section className="panel">
         <div className="panel-heading">
@@ -736,11 +884,68 @@ function AdminPage() {
           </div>
         </StateMessage>
       </section>
+      {actionDialog && (
+        <div className="ad-modal-backdrop" onClick={() => !actionBusy && setActionDialog(null)}>
+          <form
+            className="ad-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={actionDialog.title}
+            onSubmit={confirmAction}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3>{actionDialog.title}</h3>
+            <p className="ad-modal-note">
+              {actionDialog.type === "user-status"
+                ? `The account will be marked ${actionDialog.status} immediately and the action is written to the audit log.`
+                : actionDialog.status === "completed"
+                  ? "The reserved tokens will be deducted from the user's wallet and a payout transaction recorded."
+                  : actionDialog.status === "rejected"
+                    ? "The reserved tokens will be returned to the user's wallet."
+                    : "The request stays reserved and moves to the next review stage."}
+            </p>
+            <label>
+              Reason (audit log)
+              <textarea
+                autoFocus
+                rows="3"
+                value={actionReason}
+                onChange={(event) => setActionReason(event.target.value)}
+                placeholder="Explain why this action is being taken..."
+                minLength="3"
+                maxLength="300"
+                required
+                disabled={actionBusy}
+              />
+            </label>
+            {actionError && (
+              <div className="form-notice" role="alert">{actionError}</div>
+            )}
+            <div className="ad-modal-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => setActionDialog(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </button>
+              <button
+                className={`primary-button ${actionDialog.danger ? "danger" : ""}`}
+                type="submit"
+                disabled={actionBusy}
+              >
+                {actionBusy ? "Working..." : actionDialog.actionLabel}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
 
-function StateMessage({ loading, error, empty, children }) {
+function StateMessage({ loading, error, empty, data, children }) {
   if (loading)
     return (
       <div className="state-message" aria-live="polite">
@@ -753,7 +958,13 @@ function StateMessage({ loading, error, empty, children }) {
         {error}
       </div>
     );
-  if (empty) return <div className="state-message">{empty}</div>;
+  const isEmpty = !data
+    || (Array.isArray(data)
+      ? data.length === 0
+      : Array.isArray(data.items)
+        ? data.items.length === 0
+        : typeof data === "object" && Object.keys(data).length === 0);
+  if (empty && isEmpty) return <div className="state-message">{empty}</div>;
   return children;
 }
 
@@ -819,6 +1030,7 @@ function ProfilePage({ user, onUserUpdated }) {
         saving={saving}
         message={message}
         onSave={saveProfile}
+        onAvatarUpdated={onUserUpdated}
         onEdit={() => {
           setForm({
             fullName: user.fullName,
@@ -1400,17 +1612,23 @@ function WithdrawalsPage() {
             <h3>Withdrawal history</h3>
             <span className="vp-count">{list.data.length}</span>
           </header>
-          <StateMessage {...list} empty="No withdrawal requests yet.">
+          <StateMessage {...list} data={list.data} empty="No withdrawal requests yet.">
             <div className="record-list">
               {list.data.map((item) => (
-                <div className="record-row" key={item._id}>
-                  <div>
+                <div className="record-row wd-row" key={item._id}>
+                  <span className="wd-row-icon">
+                    {item.payoutMethod === "paypal" ? <Wallet size={16} /> : <Landmark size={16} />}
+                  </span>
+                  <div className="wd-row-body">
                     <strong>{item.referenceId}</strong>
                     <span>
-                      {formatDate(item.createdAt)} · {item.payoutMethod}
+                      {formatNumber(item.amount)} tokens · {item.payoutMethod === "paypal" ? "PayPal" : "Bank transfer"} · {formatDate(item.createdAt)}
                     </span>
+                    {item.status === "rejected" && item.rejectionReason && (
+                      <em>Reason: {item.rejectionReason}</em>
+                    )}
                   </div>
-                  <b>{item.status}</b>
+                  <span className={`status-pill ${item.status}`}>{item.status}</span>
                 </div>
               ))}
             </div>

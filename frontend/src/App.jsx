@@ -96,6 +96,15 @@ function AuthForm({ onAuthenticated }) {
         mode === "login"
           ? await authApi.login({ email: form.email, password: form.password })
           : await authApi.register(form);
+      // Save the bearer token. Online the frontend and API live on different
+      // sites, so browsers block the auth cookie — the Authorization header
+      // (persisted in localStorage) is the fallback that keeps the session
+      // working after login and on every page reload.
+      const token = response.data?.token;
+      if (token) {
+        localStorage.setItem("veloop_token", token);
+        api.defaults.headers.common.Authorization = `Bearer ${token}`;
+      }
       onAuthenticated(response.data.data);
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -1747,6 +1756,8 @@ function App() {
               onUserUpdated={setUser}
               onLogout={async () => {
                 await authApi.logout();
+                localStorage.removeItem("veloop_token");
+                delete api.defaults.headers.common.Authorization;
                 setUser(null);
                 setCaptchaPassed(false);
                 sessionStorage.removeItem("veloop_captcha");

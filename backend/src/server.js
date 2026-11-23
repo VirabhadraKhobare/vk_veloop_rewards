@@ -28,6 +28,7 @@ const allowedOrigins = [
   "http://localhost:4174",
   "https://veloop-user-profile.vercel.app",
   "https://veloop-rewards-pearl.vercel.app",
+  "https://vk-veloop-rewards.onrender.com",
   ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((o) => o.trim()) : []),
 ].filter(Boolean);
 

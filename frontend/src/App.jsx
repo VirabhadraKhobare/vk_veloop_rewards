@@ -20,6 +20,12 @@ import {
   Clock3,
   Landmark,
   Users,
+  ShieldCheck,
+  Mail,
+  AtSign,
+  Eye,
+  EyeOff,
+  ArrowRight,
 } from "lucide-react";
 import {
   BrowserRouter,
@@ -33,6 +39,7 @@ import {
 import {
   achievementsApi,
   adminApi,
+  api,
   authApi,
   profileApi,
   referralsApi,
@@ -74,6 +81,7 @@ function AuthForm({ onAuthenticated }) {
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const update = (event) =>
     setForm((current) => ({
       ...current,
@@ -97,29 +105,34 @@ function AuthForm({ onAuthenticated }) {
   }
   const registering = mode === "register";
   return (
-    <main className="auth-shell">
+    <main className="auth-shell auth-shell-premium">
       <section className="auth-card">
-        <div className="brand">
-          <span className="brand-word">VELO</span>
-          <span>op</span>
+      <div className="auth-card-glow" aria-hidden="true" />
+      <div className="brand auth-card-brand">
+        <span className="brand-word">VELO</span>
+        <span>op</span>
+      </div>
+      <p className="eyebrow">
+        {registering ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
+      </p>
+      <h1>{registering ? "Start earning rewards" : "Sign in to VELOop"}</h1>
+      <p className="auth-description">
+        {registering
+          ? "Create your free account and unlock your rewards dashboard."
+          : "Your rewards dashboard is waiting for you."}
+      </p>
+      {error && (
+        <div className="form-error" role="alert">
+          {error}
         </div>
-        <p className="eyebrow">
-          {registering ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
-        </p>
-        <h1>{registering ? "Start earning rewards" : "Sign in to VELOop"}</h1>
-        <p className="auth-description">
-          Your rewards dashboard is waiting for you.
-        </p>
-        {error && (
-          <div className="form-error" role="alert">
-            {error}
-          </div>
-        )}
-        <form onSubmit={submit} className="auth-form">
-          {registering && (
-            <>
-              <label>
-                Full name
+      )}
+      <form onSubmit={submit} className="auth-form">
+        {registering && (
+          <>
+            <label>
+              Full name
+              <span className="auth-input-wrap">
+                <UserRound size={16} className="auth-input-icon" />
                 <input
                   name="fullName"
                   value={form.fullName}
@@ -127,31 +140,42 @@ function AuthForm({ onAuthenticated }) {
                   required
                   minLength="2"
                   maxLength="100"
+                  autoComplete="name"
                 />
-              </label>
-              <label>
-                Username
+              </span>
+            </label>
+            <label>
+              Username
+              <span className="auth-input-wrap">
+                <AtSign size={16} className="auth-input-icon" />
                 <input
                   name="username"
                   value={form.username}
                   onChange={update}
                   required
                   pattern="[a-zA-Z0-9_]{3,30}"
+                  autoComplete="username"
                 />
-              </label>
-              <label>
-                Referral code (optional)
+              </span>
+            </label>
+            <label>
+              Referral code (optional)
+              <span className="auth-input-wrap">
+                <Gift size={16} className="auth-input-icon" />
                 <input
                   name="referralCode"
                   value={form.referralCode}
                   onChange={update}
                   maxLength="20"
                 />
-              </label>
-            </>
-          )}
-          <label>
-            Email
+              </span>
+            </label>
+          </>
+        )}
+        <label>
+          Email
+          <span className="auth-input-wrap">
+            <Mail size={16} className="auth-input-icon" />
             <input
               name="email"
               type="email"
@@ -159,44 +183,73 @@ function AuthForm({ onAuthenticated }) {
               onChange={update}
               required
               maxLength="254"
+              autoComplete="email"
+              placeholder="you@example.com"
             />
-          </label>
-          <label>
-            Password
+          </span>
+        </label>
+        <label>
+          Password
+          <span className="auth-input-wrap">
+            <Lock size={16} className="auth-input-icon" />
             <input
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={update}
               required
               minLength="8"
               maxLength="72"
+              autoComplete={registering ? "new-password" : "current-password"}
+              placeholder="Minimum 8 characters"
             />
-          </label>
-          <button
-            className="primary-button"
-            type="submit"
-            disabled={submitting}
-          >
-            {submitting
-              ? "Please wait..."
-              : registering
-                ? "Create account"
-                : "Sign in"}
-          </button>
-        </form>
+            <button
+              type="button"
+              className="auth-password-toggle"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </span>
+        </label>
         <button
-          className="text-button"
-          type="button"
-          onClick={() => {
-            setMode(registering ? "login" : "register");
-            setError("");
-          }}
+          className="primary-button auth-submit"
+          type="submit"
+          disabled={submitting}
         >
-          {registering
-            ? "Already have an account? Sign in"
-            : "New to VELOop? Create an account"}
+          {submitting ? (
+            <>
+              <span className="auth-spinner" aria-hidden="true" />
+              Please wait...
+            </>
+          ) : (
+            <>
+              {registering ? "Create account" : "Sign in"}
+              <ArrowRight size={16} />
+            </>
+          )}
         </button>
+      </form>
+      <div className="auth-divider" role="separator">
+        <span>or</span>
+      </div>
+      <button
+        className="auth-mode-switch"
+        type="button"
+        onClick={() => {
+          setMode(registering ? "login" : "register");
+          setError("");
+        }}
+      >
+        {registering
+          ? "Already have an account? Sign in"
+          : "New to VELOop? Create an account"}
+      </button>
+      <p className="auth-secure-note">
+        <ShieldCheck size={13} />
+        Secured with encrypted sessions
+      </p>
       </section>
     </main>
   );
@@ -1646,10 +1699,19 @@ function App() {
   );
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    // Restore bearer token (fallback for browsers that block third-party cookies)
+    const savedToken = localStorage.getItem("veloop_token");
+    if (savedToken) {
+      api.defaults.headers.common.Authorization = `Bearer ${savedToken}`;
+    }
     authApi
       .getCurrentUser()
       .then((response) => setUser(response.data.data))
-      .catch(() => setUser(null))
+      .catch(() => {
+        localStorage.removeItem("veloop_token");
+        delete api.defaults.headers.common.Authorization;
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
   if (loading)

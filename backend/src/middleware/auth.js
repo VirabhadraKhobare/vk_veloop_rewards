@@ -4,6 +4,12 @@ const User = require("../models/User");
 const authCookieName = "veloop_token";
 
 function getTokenFromRequest(req) {
+  // Primary: HTTP-only cookie. Fallback: Authorization header for browsers
+  // that block third-party cookies (cookie set on a different site).
+  const header = req.headers?.authorization;
+  if (header && header.startsWith("Bearer ")) {
+    return header.slice(7).trim();
+  }
   return req.cookies?.[authCookieName];
 }
 

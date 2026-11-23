@@ -181,9 +181,8 @@ router.post("/register", async (req, res, next) => {
       await Referral.create({ referrer: referrer._id, referredUser: user._id });
     }
     const token = signToken(user._id);
-
     setAuthCookie(res, token);
-    return res.status(201).json({ success: true, data: user.toSafeObject() });
+    return res.status(201).json({ success: true, token, data: user.toSafeObject() });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -216,8 +215,11 @@ router.post("/login", async (req, res, next) => {
       });
     }
 
-    setAuthCookie(res, signToken(user._id));
-    return res.status(200).json({ success: true, data: user.toSafeObject() });
+    const token = signToken(user._id);
+    setAuthCookie(res, token);
+    // Also return the token so clients on browsers that block third-party
+    // cookies can fall back to an Authorization header.
+    return res.status(200).json({ success: true, token, data: user.toSafeObject() });
   } catch (error) {
     return next(error);
   }

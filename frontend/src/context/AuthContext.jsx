@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { authApi } from "../services/api";
+import { authApi, api } from "../services/api";
 import AuthContext from "./auth-context";
 
 export function AuthProvider({ children, initialUser = null }) {
@@ -7,6 +7,11 @@ export function AuthProvider({ children, initialUser = null }) {
 
   const signIn = useCallback(async (credentials) => {
     const response = await authApi.login(credentials);
+    const token = response.data?.token;
+    if (token) {
+      localStorage.setItem("veloop_token", token);
+      api.defaults.headers.common.Authorization = `Bearer ${token}`;
+    }
     const nextUser = response.data.data;
     setUser(nextUser);
     return nextUser;
@@ -14,6 +19,8 @@ export function AuthProvider({ children, initialUser = null }) {
 
   const signOut = useCallback(async () => {
     await authApi.logout();
+    localStorage.removeItem("veloop_token");
+    delete api.defaults.headers.common.Authorization;
     setUser(null);
   }, []);
 

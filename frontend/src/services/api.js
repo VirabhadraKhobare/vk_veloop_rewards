@@ -62,4 +62,5 @@ export const adminApi = {
   transactions: (params) => api.get("/admin/transactions", { params }),
 };
 
+export { api };
 export default api;

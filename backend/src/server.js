@@ -21,14 +21,22 @@ app.set("trust proxy", 1); // behind Vite dev proxy / local testing, rate limits
 
 app.use(helmet());
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:4173",
+  "https://veloop-user-profile.vercel.app",
+  "https://veloop-rewards-pearl.vercel.app",
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((o) => o.trim()) : []),
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "http://localhost:4173",
-      "https://veloop-user-profile.vercel.app",
-    ],
+    origin: (origin, callback) => {
+      // Allow same-origin/no-origin requests (health checks, curl, mobile apps)
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   }),
 );

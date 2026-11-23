@@ -79,8 +79,20 @@ router.post(
   },
 );
 
+// Emails are stored lowercase in the User model (email schema has
+// `lowercase: true`), so normalize on input too: without this, registering
+// "User@Example.com" stores it lowercase, but the duplicate check then
+// compares the mixed-case string against stored lowercase ones and wrongly
+// reports "already registered" while login also misses the account.
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email()
+  .max(254);
+
 const credentialsSchema = z.object({
-  email: z.string().trim().email().max(254),
+  email: emailSchema,
   password: z.string().min(8).max(72),
 });
 

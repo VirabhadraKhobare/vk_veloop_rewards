@@ -80,6 +80,7 @@ function AuthForm({ onAuthenticated }) {
     referralCode: "",
   });
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const update = (event) =>
@@ -92,10 +93,27 @@ function AuthForm({ onAuthenticated }) {
     setError("");
     setSubmitting(true);
     try {
-      const response =
-        mode === "login"
-          ? await authApi.login({ email: form.email, password: form.password })
-          : await authApi.register(form);
+      if (mode === "register") {
+        // Registration only creates the account. The user is NOT authenticated
+        // here — they are returned to the login form and must sign in with
+        // their credentials, so the session token is only ever issued after a
+        // verified password check.
+        await authApi.register(form);
+        setMode("login");
+        setForm({
+          fullName: "",
+          username: "",
+          email: form.email,
+          password: "",
+          referralCode: "",
+        });
+        setNotice("Account created successfully. Please sign in to continue.");
+        return;
+      }
+      const response = await authApi.login({
+        email: form.email,
+        password: form.password,
+      });
       // Save the bearer token. Online the frontend and API live on different
       // sites, so browsers block the auth cookie — the Authorization header
       // (persisted in localStorage) is the fallback that keeps the session
@@ -133,6 +151,11 @@ function AuthForm({ onAuthenticated }) {
       {error && (
         <div className="form-error" role="alert">
           {error}
+        </div>
+      )}
+      {notice && (
+        <div className="form-notice success-notice" role="status">
+          {notice}
         </div>
       )}
       <form onSubmit={submit} className="auth-form">
@@ -249,6 +272,7 @@ function AuthForm({ onAuthenticated }) {
         onClick={() => {
           setMode(registering ? "login" : "register");
           setError("");
+          setNotice("");
         }}
       >
         {registering

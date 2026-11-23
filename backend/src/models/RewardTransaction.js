@@ -14,6 +14,18 @@ const rewardTransactionSchema = new mongoose.Schema(
 );
 
 rewardTransactionSchema.index({ user: 1, createdAt: -1 });
-rewardTransactionSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+// Unique idempotency guard. A sparse index is NOT enough here: Mongoose
+// persists an unset `idempotencyKey` as null and null IS indexed, so a user
+// with two keyless transactions (e.g. the two signup-bonus entries created on
+// register) trips a duplicate-key error and registration 409s after the user
+// row was already written. A partial filter on the field's type only enforces
+// uniqueness for real keys and lets multiple null/absent keys coexist.
+rewardTransactionSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: "string" } },
+  },
+);
 
 module.exports = mongoose.model("RewardTransaction", rewardTransactionSchema);

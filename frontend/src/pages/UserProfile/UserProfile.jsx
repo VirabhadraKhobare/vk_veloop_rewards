@@ -27,6 +27,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import {
+  authApi,
+  profileApi,
+  referralsApi,
+  rewardsApi,
+  withdrawalsApi,
+} from "../../services/api";
+import { getErrorMessage } from "../../utils";
 import heroArt from "../../assets/hero.png";
 
 /* ---------------- config ---------------- */
@@ -74,8 +82,12 @@ function rewardBadge(type) {
 
 function resolveAvatar(url) {
   if (!url) return "";
-  if (/^https?:/i.test(url)) return url;
-  return url.startsWith("/") ? url : `/${url}`;
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  // Files uploaded from the device live on the API server; resolve relative
+  // /uploads/... paths against the API origin, not the frontend origin.
+  const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+  const origin = new URL(base, window.location.origin).origin;
+  return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
 }
 
 function AvatarPicker({ avatarUrl, onUploaded }) {

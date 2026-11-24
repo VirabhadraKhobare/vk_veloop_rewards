@@ -293,6 +293,16 @@ function AuthFlow({ onAuthenticated }) {
   return <AuthForm onAuthenticated={onAuthenticated} />;
 }
 
+function resolveAvatarUrl(url) {
+  if (!url) return "";
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  // Device-uploaded avatars live on the API server — resolve relative
+  // /uploads/... paths against the API origin, not the frontend origin.
+  const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+  const origin = new URL(base, window.location.origin).origin;
+  return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
+}
+
 function DashboardLayout({ user, onLogout, onUserUpdated }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -364,22 +374,49 @@ function DashboardLayout({ user, onLogout, onUserUpdated }) {
       </aside>
       <main className="main-content">
         <header className="topbar">
-          <div>
+          <div className="topbar-heading">
             <p className="eyebrow">
               {location.pathname === "/user-profile"
                 ? "DASHBOARD"
                 : "YOUR ACCOUNT"}
             </p>
             <h1>
+              <span className="topbar-title-icon">
+                {(() => {
+                  const Icon = links.find(([path]) => path === location.pathname)?.[2] || UserRound;
+                  return <Icon size={17} />;
+                })()}
+              </span>
               {location.pathname === "/user-profile"
                 ? "My Profile"
                 : links.find(([path]) => path === location.pathname)?.[1] ||
                   "My Profile"}
             </h1>
           </div>
-          <div className="icon-button">
-            <UserRound size={20} />
-          </div>
+          <button
+            className="topbar-user"
+            type="button"
+            onClick={() => navigate("/user-profile")}
+            title="Open my profile"
+            aria-label="Open my profile"
+          >
+            {user.avatarUrl ? (
+              <img
+                src={resolveAvatarUrl(user.avatarUrl)}
+                alt=""
+                className="topbar-user-img"
+              />
+            ) : (
+              <span className="topbar-user-initials">
+                {(user.fullName || user.username || "U")
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase()}
+              </span>
+            )}
+          </button>
         </header>
         <Routes>
           <Route

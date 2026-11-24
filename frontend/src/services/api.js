@@ -9,6 +9,16 @@ const api = axios.create({
   },
 });
 
+// Avatar files uploaded from the user's device live on the API server
+// (/uploads/avatars/...). A relative path must be resolved against the API
+// origin, not the frontend origin, or the image never loads.
+export function resolveAssetUrl(url) {
+  if (!url) return "";
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const origin = new URL(api.defaults.baseURL, window.location.origin).origin;
+  return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
+}
+
 export const authApi = {
   getCurrentUser: () => api.get("/auth/me"),
   login: (credentials) => api.post("/auth/login", credentials),

@@ -104,15 +104,35 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 .rw-refresh:hover{border-color:var(--violet);transform:translateY(-2px)}
 
 /* achievements */
-.ach-summary{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.ach-ring{--p:0;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--surface-muted) 0)}
-.ach-ring span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--surface);text-align:center}
-.ach-ring b{font-size:1.25rem;font-weight:800;color:var(--gold)}
-.ach-ring small{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}
-.ach-nums{display:flex;gap:26px;flex-wrap:wrap}
-.ach-nums div{display:grid}
-.ach-nums strong{font-size:1.4rem;font-weight:800}
-.ach-nums small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+.ach-summary{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:24px 26px;border-radius:22px;background:linear-gradient(140deg,rgba(139,92,246,.14),transparent 45%),var(--surface);border:1px solid var(--line);box-shadow:0 14px 40px rgba(2,6,23,.14)}
+.ach-summary::after{content:"";position:absolute;top:-60px;right:-40px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.16),transparent 70%);pointer-events:none}
+.ach-progress{display:flex;align-items:center;gap:20px;flex:1 1 300px;min-width:260px}
+.ach-ring{--p:0;width:112px;height:112px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--surface-muted) 0);box-shadow:0 0 0 6px rgba(251,191,36,.08),0 0 28px rgba(251,191,36,.22);transition:background .9s ease}
+.ach-ring span{width:88px;height:88px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:3px;background:var(--surface);text-align:center;box-shadow:inset 0 0 0 1px var(--line);margin:12px}
+.ach-ring b{font-size:1.35rem;font-weight:800;color:var(--gold);line-height:1}
+.ach-ring small{color:var(--muted);font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;line-height:1}
+.ach-progress-text{display:grid;gap:8px;min-width:0}
+.ach-progress-text h3{margin:0;font-size:.98rem;font-weight:800;letter-spacing:.01em}
+.ach-progress-text p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.5}
+.ach-progress-text p strong{color:var(--ink);font-weight:700}
+.ach-track{display:block;height:9px;border-radius:99px;background:var(--surface-muted);overflow:hidden;box-shadow:inset 0 1px 2px rgba(2,6,23,.25)}
+.ach-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--violet),var(--gold));box-shadow:0 0 12px rgba(251,191,36,.45);transition:width .9s cubic-bezier(.22,1,.36,1)}
+.ach-track-label{color:var(--muted);font-size:.72rem;letter-spacing:.03em}
+.ach-nums{display:grid;grid-auto-flow:column;gap:12px;flex-wrap:wrap}
+.ach-stat{display:grid;gap:3px;justify-items:start;position:relative;padding:12px 18px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);min-width:96px;transition:transform .25s,border-color .25s}
+.ach-stat:hover{transform:translateY(-2px)}
+.ach-stat svg{position:absolute;top:12px;right:12px;opacity:.35}
+.ach-stat strong{font-size:1.45rem;font-weight:800;line-height:1.1}
+.ach-stat small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.66rem;font-weight:700}
+.ach-stat.unlocked{border-color:rgba(34,197,94,.35)}
+.ach-stat.unlocked strong{color:var(--success)}
+.ach-stat.unlocked svg{color:var(--success)}
+.ach-stat.locked{border-color:rgba(139,92,246,.3)}
+.ach-stat.locked strong{color:#c4b5fd}
+.ach-stat.locked svg{color:#c4b5fd}
+.ach-stat.total{border-color:rgba(251,191,36,.35)}
+.ach-stat.total strong{color:var(--gold)}
+.ach-stat.total svg{color:var(--gold)}
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .ach-card{position:relative;display:grid;gap:10px;padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;animation:vp-up .6s both;animation-delay:calc(var(--i)*60ms)}
 .ach-card:hover{transform:translateY(-4px);border-color:var(--line-strong)}
@@ -171,9 +191,11 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 }
 @media(max-width:480px){
   .rf-stats,.wd-stats{grid-template-columns:1fr 1fr}
-  .ach-ring{width:84px;height:84px}
-  .ach-ring span{width:68px;height:68px}
-  .ach-nums{width:100%;justify-content:space-between}
+  .ach-ring{width:96px;height:96px}
+  .ach-ring span{width:74px;height:74px;margin:11px;gap:2px}
+  .ach-ring b{font-size:1.15rem}
+  .ach-nums{grid-auto-flow:row;grid-template-columns:1fr 1fr;width:100%}
+  .ach-stat{min-width:0}
   .ach-foot{align-items:flex-start;flex-direction:column}
 }
 
@@ -315,6 +337,35 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 .ad-subcard .record-list{--rows:6;--row-h:52px}
 /* reward-transaction rows are taller; keep the same overall fit */
 .record-list .record-row{min-height:48px}
+
+/* Recent audit activity — professional timeline-style entries */
+.ad-audit-list{gap:12px}
+.ad-audit-row{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface-soft);transition:border-color .2s,transform .2s,box-shadow .2s;animation:vp-up .5s both;animation-delay:calc(var(--i,0)*45ms)}
+.ad-audit-row:hover{transform:translateX(3px);border-color:rgba(139,92,246,.4);box-shadow:0 8px 20px rgba(2,6,23,.1)}
+.ad-audit-icon{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;color:#c4b5fd;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3)}
+.ad-audit-body{display:grid;gap:5px;min-width:0;flex:1}
+.ad-audit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ad-audit-head strong{font-size:.86rem;font-weight:800;text-transform:capitalize;letter-spacing:.01em}
+.ad-audit-badge{font-style:normal;font-size:.66rem;font-weight:700;color:#c4b5fd;padding:2px 8px;border-radius:99px;background:rgba(139,92,246,.14);text-transform:uppercase;letter-spacing:.05em}
+.ad-audit-reason{margin:0;color:var(--muted);font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.ad-audit-time{color:var(--muted);font-size:.7rem;opacity:.85}
+
+/* Reward transactions — professional ledger rows */
+.rw-tx-list{gap:11px}
+.rw-tx-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface-soft);transition:border-color .2s,transform .2s,box-shadow .2s;animation:vp-up .5s both;animation-delay:calc(var(--i,0)*40ms)}
+.rw-tx-row:hover{transform:translateX(3px);border-color:var(--line-strong);box-shadow:0 8px 20px rgba(2,6,23,.1)}
+.rw-tx-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line)}
+.rw-tx-icon.violet{color:#c4b5fd;background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.3)}
+.rw-tx-icon.blue{color:#93c5fd;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.3)}
+.rw-tx-icon.pink{color:#f9a8d4;background:rgba(236,72,153,.14);border-color:rgba(236,72,153,.3)}
+.rw-tx-icon.gold{color:var(--gold);background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.3)}
+.rw-tx-icon.green{color:var(--success);background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.3)}
+.rw-tx-body{display:grid;gap:4px;min-width:0;flex:1}
+.rw-tx-body strong{font-size:.86rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.rw-tx-body span{color:var(--muted);font-size:.72rem;letter-spacing:.02em}
+.rw-tx-amount{flex:none;font-size:.82rem;font-weight:800;padding:5px 12px;border-radius:99px;font-variant-numeric:tabular-nums}
+.rw-tx-amount.credit{color:var(--success);background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.28)}
+.rw-tx-amount.debit{color:var(--danger);background:var(--danger-bg);border:1px solid rgba(239,68,68,.28)}
 
 /* ==========================================================================
    Admin panel tables — auto vertical scroll after 6 rows, sticky header

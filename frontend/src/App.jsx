@@ -26,6 +26,7 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  Award,
 } from "lucide-react";
 import {
   BrowserRouter,
@@ -955,16 +956,32 @@ function AdminPage() {
           {...auditLogs}
           empty="No administrative activity recorded yet."
         >
-          <div className="record-list">
-            {auditLogs.data.items.map((item) => (
-              <div className="record-row" key={item._id}>
-                <div>
-                  <strong>{item.action}</strong>
-                  <span>
-                    {item.admin?.username || "Administrator"} · {item.reason}
-                  </span>
+          <div className="record-list ad-audit-list">
+            {auditLogs.data.items.map((item, i) => (
+              <div
+                className="record-row ad-audit-row"
+                key={item._id}
+                style={{ "--i": i }}
+              >
+                <span className="ad-audit-icon">
+                  {item.action.includes("status") ? (
+                    <ShieldCheck size={16} />
+                  ) : item.action.includes("withdraw") ? (
+                    <Landmark size={16} />
+                  ) : (
+                    <Sparkles size={16} />
+                  )}
+                </span>
+                <div className="ad-audit-body">
+                  <div className="ad-audit-head">
+                    <strong>{item.action.replaceAll("_", " ")}</strong>
+                    <em className="ad-audit-badge">{item.admin?.username || "Administrator"}</em>
+                  </div>
+                  <p className="ad-audit-reason">{item.reason || "—"}</p>
+                  <small className="ad-audit-time">
+                    {formatDateTime(item.createdAt)}
+                  </small>
                 </div>
-                <small>{formatDateTime(item.createdAt)}</small>
               </div>
             ))}
           </div>
@@ -1266,21 +1283,34 @@ function RewardsPage() {
             </select>
           </header>
           <StateMessage {...transactions} empty="No reward transactions yet.">
-            <div className="record-list">
-              {transactions.data.items.map((item) => (
-                <div className="record-row" key={item._id}>
-                  <div>
-                    <strong>{item.description}</strong>
-                    <span>
-                      {formatDate(item.createdAt)} · {item.status}
+            <div className="record-list rw-tx-list">
+              {transactions.data.items.map((item, i) => {
+                const Icon = ICONS[item.type] || Coins;
+                const credit = item.amount >= 0;
+                return (
+                  <div
+                    className="record-row rw-tx-row"
+                    key={item._id}
+                    style={{ "--i": i }}
+                  >
+                    <span className={`rw-tx-icon ${TONES[item.type] || ""}`}>
+                      <Icon size={17} />
                     </span>
+                    <div className="rw-tx-body">
+                      <strong>{item.description}</strong>
+                      <span>
+                        {formatDate(item.createdAt)} · {item.status}
+                      </span>
+                    </div>
+                    <b
+                      className={`rw-tx-amount ${credit ? "credit" : "debit"}`}
+                    >
+                      {credit ? "+" : ""}
+                      {item.amount} {item.type.toUpperCase()}
+                    </b>
                   </div>
-                  <b className={item.amount >= 0 ? "positive" : "negative"}>
-                    {item.amount >= 0 ? "+" : ""}
-                    {item.amount} {item.type.toUpperCase()}
-                  </b>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </StateMessage>
         </section>
@@ -1330,22 +1360,42 @@ function AchievementsPage() {
       </div>
       <StateMessage {...summary}>
         <section className="vp-card ach-summary vp-rise">
-          <div className="ach-ring" style={{ "--p": barPct }}>
-            <span>
-              <b>{summary.data.completionPercent}%</b>
-              <small>complete</small>
-            </span>
+          <div className="ach-progress">
+            <div className="ach-ring" style={{ "--p": barPct }}>
+              <span>
+                <b>{summary.data.completionPercent}%</b>
+                <small>complete</small>
+              </span>
+            </div>
+            <div className="ach-progress-text">
+              <h3>Overall Progress</h3>
+              <p>
+                You have unlocked <strong>{summary.data.unlocked}</strong> of{" "}
+                <strong>{summary.data.total}</strong> achievements — keep going
+                to earn them all.
+              </p>
+              <div className="ach-track">
+                <span style={{ width: `${barPct}%` }} />
+              </div>
+              <small className="ach-track-label">
+                {summary.data.unlocked} unlocked · {barPct}% of milestones
+                reached
+              </small>
+            </div>
           </div>
           <div className="ach-nums">
-            <div>
+            <div className="ach-stat unlocked">
+              <Award size={17} />
               <strong>{summary.data.unlocked}</strong>
               <small>Unlocked</small>
             </div>
-            <div>
+            <div className="ach-stat locked">
+              <Lock size={17} />
               <strong>{summary.data.locked}</strong>
               <small>Locked</small>
             </div>
-            <div>
+            <div className="ach-stat total">
+              <Trophy size={17} />
               <strong>{summary.data.total}</strong>
               <small>Total</small>
             </div>

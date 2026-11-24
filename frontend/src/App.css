@@ -1685,24 +1685,11 @@ img {
   display: grid;
 }
 
-.record-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 15px 0;
-  border-top: 1px solid var(--line);
-  transition: background var(--transition);
-}
-
-.record-row:hover {
-  background: #f5f8ee;
-}
-
-.record-row > div {
-  display: grid;
-  gap: 5px;
-}
+/* Referral history rows — better vertical margins between list items (scoped to referral page) */
+.rf .record-list{gap:10px;padding:4px 6px 4px 0}
+.rf .record-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface-soft);transition:border-color .2s,transform .2s,box-shadow .2s}
+.rf .record-row:hover{transform:translateX(3px);border-color:var(--line-strong);box-shadow:0 6px 16px rgba(2,6,23,.08)}
+.rf .record-row > div{display:grid;gap:5px}
 
 .record-row > div:first-child {
   min-width: 0;

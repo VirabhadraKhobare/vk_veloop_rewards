@@ -174,7 +174,7 @@ router.post("/register", async (req, res, next) => {
       referralCode: generatedReferralCode,
       referredBy: referrer?._id || null,
     });
-    await Wallet.create({ user: user._id, tokens: 25, xp: 50 });
+    await Wallet.create({ user: user._id, ve: 50, sve: 50, gems: 50, tokens: 25, xp: 50 });
     await RewardTransaction.create({
       user: user._id,
       type: "tokens",
@@ -182,6 +182,15 @@ router.post("/register", async (req, res, next) => {
       description: "Welcome bonus — 25 trial tokens to explore VELOop",
       source: "signup_bonus",
     });
+    for (const [type, amount] of [["ve", 50], ["sve", 50], ["gems", 50], ["xp", 50]]) {
+      await RewardTransaction.create({
+        user: user._id,
+        type,
+        amount,
+        description: `Welcome bonus — ${amount} starter ${type.toUpperCase()}`,
+        source: "signup_bonus",
+      });
+    }
     await RewardTransaction.create({
       user: user._id,
       type: "xp",

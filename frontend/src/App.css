@@ -880,6 +880,9 @@ img {
 
 /* Top-right profile avatar button — opens the profile page */
 .topbar-user{
+  position:relative; /* anchor the absolutely-positioned avatar img to this button.
+                        WITHOUT THIS the picture stretches across the whole
+                        dashboard as a background layer and flickers on mouse move */
   display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;padding:0;
   border-radius:50%;overflow:hidden;cursor:pointer;
   background:linear-gradient(135deg,#8b5cf6,#6d44d8);
@@ -888,8 +891,8 @@ img {
   transition:transform .2s,box-shadow .2s,border-color .2s;
 }
 .topbar-user:hover{transform:translateY(-2px) scale(1.04);border-color:#c4b5fd;box-shadow:0 0 0 4px rgba(139,92,246,.2),0 10px 26px rgba(139,92,246,.36)}
-.topbar-user-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.topbar-user-initials{color:#fff;font-size:.85rem;font-weight:800;letter-spacing:.04em;line-height:1}
+.topbar-user-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;z-index:0}
+.topbar-user-initials{position:relative;z-index:1;color:#fff;font-size:.85rem;font-weight:800;letter-spacing:.04em;line-height:1}
 
 .icon-button {
   display: grid;

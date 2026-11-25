@@ -19,7 +19,14 @@ const app = express();
 
 app.set("trust proxy", 1); // behind Vite dev proxy / local testing, rate limits keyed per real client
 
-app.use(helmet());
+app.use(
+  helmet({
+    // Avatars under /uploads are loaded cross-origin by the frontend, so the
+    // default `same-origin` CORP makes the browser block the image
+    // (net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin) and show a broken image.
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 
 const allowedOrigins = [
   "http://localhost:5173",

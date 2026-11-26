@@ -335,7 +335,7 @@ export default function CaptchaPage({ onVerified }) {
               type="button"
               onClick={onVerified}
             >
-              Enter vloop
+              Enter VLoop
             </button>
           </div>
         )}

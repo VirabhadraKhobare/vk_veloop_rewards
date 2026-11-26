@@ -4,7 +4,9 @@
 --violet:#8b5cf6;--blue:#38bdf8;--pink:#f472b6;--gold:#fbbf24;--green:#4ade80;color:var(--ink);background:var(--page);color-scheme:dark}
 body{background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.18),transparent),var(--page);color:var(--ink)}
 .sidebar,.topbar{background:var(--sidebar)!important;border-color:var(--line)!important;color:var(--ink)}
-.brand,.drawer-brand{color:var(--ink)!important}.brand span,.drawer-brand span{color:var(--violet)!important}
+.brand span,.drawer-brand span{color:var(--violet)!important}
+.brand .wordmark-v,.drawer-brand .wordmark-v,.wordmark-v{color:#fff!important}
+.brand .wordmark-rest,.drawer-brand .wordmark-rest,.wordmark-rest{color:var(--violet)!important}
 .nav-item{color:var(--muted)!important;transition:.2s}.nav-item:hover{background:var(--surface-soft)!important;color:var(--ink)!important;transform:translateX(3px)}
 .nav-item.active{background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(139,92,246,.06))!important;color:#fff!important;box-shadow:inset 3px 0 var(--violet)}
 .panel,.overview-card,.stat-card,.reward-card,.record-row,.achievement-card,.dashboard-card,.level-card,.state-message,.referral-banner{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
@@ -465,16 +467,15 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
    vloop wordmark — one styled mark, same on every surface
    ========================================================================== */
 .wordmark{position:relative;display:inline-flex;align-items:baseline;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
-.wordmark-v{background:linear-gradient(135deg,#a07bff 0%,#8b5cf6 55%,#6d44d8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.wordmark-rest{color:#fff}
+.wordmark-v{color:#fff}
+.wordmark-rest{color:var(--violet)}
 .wordmark-dot{align-self:flex-end;width:.34em;height:.34em;margin:0 0 .07em .14em;border-radius:50%;background:linear-gradient(135deg,#a07bff,#6d44d8);box-shadow:0 0 .55em rgba(139,92,246,.85)}
 /* sizes */
 .wordmark-sm{font-size:1.15rem}
 .wordmark-md{font-size:1.45rem}
 .wordmark-lg{font-size:1.9rem}
 .wordmark-xl{font-size:2.4rem}
-/* collapsed sidebar: mark shrinks to the gradient "V" alone */
+/* collapsed sidebar: mark shrinks to the white "V" alone */
 .app-shell.sidebar-collapsed .wordmark-rest,
 .app-shell.sidebar-collapsed .wordmark-dot{display:none}
-.app-shell.sidebar-collapsed .wordmark-v{text-transform:uppercase}
 .app-shell.sidebar-collapsed .wordmark{font-size:1.35rem}

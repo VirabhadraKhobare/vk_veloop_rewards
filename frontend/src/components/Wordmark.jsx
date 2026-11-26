@@ -7,7 +7,7 @@
 export default function Wordmark({ size = "md" }) {
   return (
     <span className={`wordmark wordmark-${size}`}>
-      <span className="wordmark-v">v</span>
+      <span className="wordmark-v">V</span>
       <span className="wordmark-rest">loop</span>
       <span className="wordmark-dot" aria-hidden="true" />
     </span>

@@ -19,7 +19,7 @@ function Login({ children }) {
           Turn every action into <em>progress.</em>
         </h1>
         <p>
-          Track your rewards, unlock achievements, and grow with the vloop
+          Track your rewards, unlock achievements, and grow with the VLoop
           community — all in one beautifully simple dashboard.
         </p>
 

@@ -143,7 +143,7 @@ function AuthForm({ onAuthenticated }) {
       <p className="eyebrow">
         {registering ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
       </p>
-      <h1>{registering ? "Start earning rewards" : "Sign in to vloop"}</h1>
+      <h1>{registering ? "Start earning rewards" : "Sign in to VLoop"}</h1>
       <p className="auth-description">
         {registering
           ? "Create your free account and unlock your rewards dashboard."
@@ -278,7 +278,7 @@ function AuthForm({ onAuthenticated }) {
       >
         {registering
           ? "Already have an account? Sign in"
-          : "New to vloop? Create an account"}
+          : "New to VLoop? Create an account"}
       </button>
       <p className="auth-secure-note">
         <ShieldCheck size={13} />
@@ -1835,7 +1835,7 @@ function App() {
   }, []);
   if (loading)
     return (
-      <main className="loading-screen">Loading your vloop profile...</main>
+      <main className="loading-screen">Loading your VLoop profile...</main>
     );
   if (!user)
     return (

@@ -19,7 +19,7 @@ async function seedAdmin() {
     { email: email.toLowerCase() },
     {
       $set: {
-        fullName: process.env.ADMIN_SEED_NAME || "VELOop Administrator",
+        fullName: process.env.ADMIN_SEED_NAME || "VLoop Administrator",
         username: username.toLowerCase(),
         email: email.toLowerCase(),
         passwordHash,

@@ -404,3 +404,77 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 .ad-subcard .admin-table-wrap{max-height:calc(6 * 41px + 37px)}
 .ad-subcard .admin-table td{padding:8px 10px}
 /* audit activity already scrolls via .record-list (5 rows) */
+/* ==========================================================================
+   Login / Register — dark glass card matched to the dashboard theme
+   (App.css styles these for the old light cream theme; override here)
+   ========================================================================== */
+.auth-shell,.auth-shell-premium,.auth-page-shell{
+  background:
+    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(139,92,246,.20), transparent 60%),
+    radial-gradient(circle at 12% 88%, rgba(109,68,216,.14), transparent 34rem),
+    var(--page)!important;
+}
+/* floating orbs — violet instead of the old lime, matching the brand glow */
+.auth-shell-premium::before,.auth-page-shell::before{background:rgba(139,92,246,.32)!important}
+.auth-shell-premium::after,.auth-page-shell::after{background:rgba(109,68,216,.22)!important}
+
+/* left brand panel */
+.auth-brand-panel h1{color:#fff!important}
+.auth-brand-panel h1 em{color:#c4b5fd!important}
+.auth-brand-panel h1 em::after{background:linear-gradient(90deg,rgba(139,92,246,.85),rgba(139,92,246,.30))!important}
+.auth-brand-panel>p:not(.eyebrow){color:var(--muted)!important}
+.auth-feature-list strong{color:var(--ink)!important}
+.auth-feature-list small{color:var(--muted)!important}
+.auth-feature-icon{background:var(--surface-soft)!important;border-color:var(--line-strong)!important;color:#c4b5fd!important;box-shadow:0 8px 20px rgba(0,0,0,.35)!important}
+.auth-brand-logo svg{color:#c4b5fd}
+.auth-brand-cta{background:linear-gradient(135deg,#8b5cf6,#6d44d8)!important;box-shadow:0 12px 30px rgba(109,68,216,.45)!important}
+.auth-brand-cta-text{color:#fff!important}
+.auth-brand-cta-arrow{color:#fff!important;background:rgba(255,255,255,.18)!important}
+
+/* the card itself — dark glass with a violet edge light */
+.auth-card{
+  background:linear-gradient(165deg,#181b33 0%,#10121e 70%)!important;
+  border:1px solid var(--line-strong)!important;
+  color:var(--ink)!important;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.6),
+    0 0 0 1px rgba(139,92,246,.10),
+    inset 0 1px 0 rgba(255,255,255,.06)!important;
+  backdrop-filter:blur(16px);
+}
+.auth-card-glow{background:linear-gradient(90deg,transparent,var(--violet),transparent)!important;box-shadow:0 0 18px rgba(139,92,246,.6)!important}
+.auth-card-brand svg{color:#c4b5fd}
+.auth-card h1{color:#fff!important}
+.auth-description{color:var(--muted)!important}
+.auth-form label{color:var(--muted)!important}
+.auth-input-icon{color:var(--muted-2)!important}
+.auth-input-wrap:focus-within .auth-input-icon{color:#c4b5fd!important}
+.auth-password-toggle{color:var(--muted-2)!important}
+.auth-password-toggle:hover{color:#c4b5fd!important}
+.auth-divider{color:var(--muted-2)!important}
+.auth-divider::before,.auth-divider::after{background:var(--line)!important}
+.auth-mode-switch{color:#c4b5fd!important}
+.auth-mode-switch:hover{background:var(--surface-soft)!important}
+.auth-secure-note{color:var(--muted-2)!important}
+.auth-submit{background:linear-gradient(135deg,#8b5cf6,#6d44d8)!important;box-shadow:0 12px 26px rgba(109,68,216,.45)!important}
+.auth-submit:hover:not(:disabled){background:linear-gradient(135deg,#a07bff,#8b5cf6)!important;box-shadow:0 16px 32px rgba(139,92,246,.5)!important}
+/* inline error / notice chips inside the dark card */
+.form-error{border-color:rgba(248,113,113,.35)!important}
+.success-notice{border-color:rgba(74,222,128,.35)!important}
+/* ==========================================================================
+   vloop wordmark — one styled mark, same on every surface
+   ========================================================================== */
+.wordmark{position:relative;display:inline-flex;align-items:baseline;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.wordmark-v{background:linear-gradient(135deg,#a07bff 0%,#8b5cf6 55%,#6d44d8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wordmark-rest{color:#fff}
+.wordmark-dot{align-self:flex-end;width:.34em;height:.34em;margin:0 0 .07em .14em;border-radius:50%;background:linear-gradient(135deg,#a07bff,#6d44d8);box-shadow:0 0 .55em rgba(139,92,246,.85)}
+/* sizes */
+.wordmark-sm{font-size:1.15rem}
+.wordmark-md{font-size:1.45rem}
+.wordmark-lg{font-size:1.9rem}
+.wordmark-xl{font-size:2.4rem}
+/* collapsed sidebar: mark shrinks to the gradient "V" alone */
+.app-shell.sidebar-collapsed .wordmark-rest,
+.app-shell.sidebar-collapsed .wordmark-dot{display:none}
+.app-shell.sidebar-collapsed .wordmark-v{text-transform:uppercase}
+.app-shell.sidebar-collapsed .wordmark{font-size:1.35rem}

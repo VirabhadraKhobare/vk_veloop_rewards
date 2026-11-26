@@ -789,9 +789,7 @@ img {
 }
 
 .app-shell.sidebar-collapsed .brand::before {
-  content: "V";
-  color: var(--forest);
-  font-size: 26px;
+  content: none;
 }
 
 .app-shell.sidebar-collapsed .brand-word,

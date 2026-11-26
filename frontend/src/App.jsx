@@ -48,6 +48,7 @@ import {
   withdrawalsApi,
 } from "./services/api";
 import useRequest from "./hooks/useRequest";
+import Wordmark from "./components/Wordmark";
 import {
   formatDate,
   formatDateTime,
@@ -137,13 +138,12 @@ function AuthForm({ onAuthenticated }) {
       <section className="auth-card">
       <div className="auth-card-glow" aria-hidden="true" />
       <div className="brand auth-card-brand">
-        <span className="brand-word">VELO</span>
-        <span>op</span>
+        <Wordmark size="lg" />
       </div>
       <p className="eyebrow">
         {registering ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
       </p>
-      <h1>{registering ? "Start earning rewards" : "Sign in to VELOop"}</h1>
+      <h1>{registering ? "Start earning rewards" : "Sign in to vloop"}</h1>
       <p className="auth-description">
         {registering
           ? "Create your free account and unlock your rewards dashboard."
@@ -278,7 +278,7 @@ function AuthForm({ onAuthenticated }) {
       >
         {registering
           ? "Already have an account? Sign in"
-          : "New to VELOop? Create an account"}
+          : "New to vloop? Create an account"}
       </button>
       <p className="auth-secure-note">
         <ShieldCheck size={13} />
@@ -326,7 +326,7 @@ function DashboardLayout({ user, onLogout, onUserUpdated }) {
     >
       <aside className="sidebar">
         <div className="brand">
-          VELO<span>op</span>
+          <Wordmark size="sm" />
         </div>
         <button
           className="sidebar-toggle"
@@ -346,8 +346,7 @@ function DashboardLayout({ user, onLogout, onUserUpdated }) {
           aria-label="Account navigation"
         >
           <div className="drawer-brand" aria-hidden="true">
-            <span className="brand-word">VELO</span>
-            <span>op</span>
+            <Wordmark size="sm" />
           </div>
           {links.map(([path, label, Icon]) => (
             <Link
@@ -1836,7 +1835,7 @@ function App() {
   }, []);
   if (loading)
     return (
-      <main className="loading-screen">Loading your VELOop profile...</main>
+      <main className="loading-screen">Loading your vloop profile...</main>
     );
   if (!user)
     return (

@@ -223,7 +223,7 @@ export default function CaptchaPage({ onVerified }) {
                 <Shield size={30} />
               </div>
               <p className="cap-brand">
-                VELO<b>op</b> · Security check
+                vl<b>oo</b>p · Security check
               </p>
               <h1>Prove you&apos;re human</h1>
               <p>Quick interactive check — no typing required.</p>
@@ -335,7 +335,7 @@ export default function CaptchaPage({ onVerified }) {
               type="button"
               onClick={onVerified}
             >
-              Enter VELOop
+              Enter vloop
             </button>
           </div>
         )}

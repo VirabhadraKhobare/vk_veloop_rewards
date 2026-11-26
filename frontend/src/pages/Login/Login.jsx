@@ -5,20 +5,21 @@ import {
   Award,
   ArrowRight,
 } from "lucide-react";
+import Wordmark from "../../components/Wordmark";
 
 function Login({ children }) {
   return (
     <main className="auth-page-shell">
       <div className="auth-brand-panel">
         <div className="brand auth-brand-logo">
-          VELO<span>op</span>
+          <Wordmark size="xl" />
         </div>
         <p className="eyebrow">REWARD WITH PURPOSE</p>
         <h1>
           Turn every action into <em>progress.</em>
         </h1>
         <p>
-          Track your rewards, unlock achievements, and grow with the VELOop
+          Track your rewards, unlock achievements, and grow with the vloop
           community — all in one beautifully simple dashboard.
         </p>
 

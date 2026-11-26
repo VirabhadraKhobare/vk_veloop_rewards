@@ -22,6 +22,7 @@ import {
   Sparkles,
   Star,
   Target,
+  Trash2,
   Trophy,
   UserRound,
   X,
@@ -90,7 +91,7 @@ function resolveAvatar(url) {
   return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
 }
 
-function AvatarPicker({ avatarUrl, onUploaded }) {
+function AvatarPicker({ avatarUrl, onUploaded, onRemoved }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(() => resolveAvatar(avatarUrl));
   const [busy, setBusy] = useState(false);
@@ -126,10 +127,30 @@ function AvatarPicker({ avatarUrl, onUploaded }) {
       setBusy(false);
     }
   }
+  async function remove() {
+    setError("");
+    setBusy(true);
+    try {
+      const response = await authApi.removeAvatar();
+      setPreview("");
+      latestUrl.current = "";
+      onRemoved?.(response.data.data);
+    } catch (removeError) {
+      setPreview(resolveAvatar(latestUrl.current));
+      setError(getErrorMessage(removeError));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const isUploaded = !!(avatarUrl || "").startsWith("/uploads/avatars/");
   return (
     <div className="vp-avatar-pick">
       <div className={`vp-pick-frame ${busy ? "busy" : ""}`}>
-        {preview ? <img src={preview} alt="Avatar preview" /> : <UserRound size={34} />}
+        {preview ? (
+          <img src={preview} alt="Avatar preview" />
+        ) : (
+          <UserRound size={34} />
+        )}
         <button
           type="button"
           className="vp-pick-btn"
@@ -139,22 +160,41 @@ function AvatarPicker({ avatarUrl, onUploaded }) {
           onClick={() => inputRef.current?.click()}
         >
           <Camera size={14} />
-          <span>{busy ? "Uploading…" : "Change"}</span>
         </button>
       </div>
       <div className="vp-pick-meta">
         <strong>Profile picture</strong>
         <small>
-          JPG, PNG, WEBP or GIF · max 5 MB · picked from your computer or device
+          JPG, PNG, WEBP or GIF · max 5 MB · stored securely in your MongoDB
+          account — the image file itself never leaves your own server.
         </small>
-        <button
-          type="button"
-          className="vp-pick-cta"
-          onClick={() => inputRef.current?.click()}
-          disabled={busy}
-        >
-          <Camera size={14} /> Add picture from device
-        </button>
+        <div className="vp-pick-actions">
+          <button
+            type="button"
+            className="vp-pick-cta"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+          >
+            <Camera size={14} /> {preview ? "Change picture" : "Add from device"}
+          </button>
+          {preview && (
+            <button
+              type="button"
+              className="vp-pick-delete"
+              onClick={remove}
+              disabled={busy}
+              title="Delete profile picture"
+            >
+              <Trash2 size={14} /> Delete picture
+            </button>
+          )}
+        </div>
+        {isUploaded && (
+          <small className="vp-pick-hint">
+            Uploaded picture — saved on the API server and linked to your
+            account in MongoDB.
+          </small>
+        )}
         {error && <em className="vp-pick-error">{error}</em>}
       </div>
       <input
@@ -304,7 +344,7 @@ export default function UserProfile({
         <img className="vp-hero-art" src={heroArt} alt="" aria-hidden="true" />
         <div className="vp-avatar">
           {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt="" />
+            <img src={resolveAvatar(profile.avatarUrl)} alt="" />
           ) : (
             <UserRound size={38} />
           )}
@@ -350,45 +390,66 @@ export default function UserProfile({
         </div>
       )}
       {editing && (
-        <form className="vp-card vp-form vp-rise" onSubmit={onSave}>
+        <form className="vp-card vp-form vp-rise" onSubmit={onSave} noValidate>
+          <header className="vp-form-head">
+            <h3>
+              <Pencil size={15} /> Edit profile
+            </h3>
+            <small>Update your details, then press Save.</small>
+          </header>
           <div className="vp-form-avatar">
             <AvatarPicker
-              avatarUrl={form.avatarUrl || profile?.avatarUrl}
+              avatarUrl={form.avatarUrl || profile?.avatarUrl || ""}
               onUploaded={(updatedUser) => {
                 setForm({ ...form, avatarUrl: updatedUser.avatarUrl });
                 onAvatarUpdated?.(updatedUser);
               }}
+              onRemoved={(updatedUser) => {
+                setForm({ ...form, avatarUrl: "" });
+                onAvatarUpdated?.(updatedUser);
+              }}
             />
+            <label className="vp-form-switch">
+              <small>Or use an online image URL</small>
+              <input
+                aria-label="Avatar URL"
+                placeholder="https://example.com/photo.jpg"
+                type="url"
+                value={form.avatarUrl && form.avatarUrl.startsWith("/uploads") ? "" : form.avatarUrl}
+                onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
+                maxLength="500"
+              />
+            </label>
           </div>
           <div className="vp-form-fields">
-            <input
-              aria-label="Full name"
-              placeholder="Full name"
-              value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              minLength="2"
-              maxLength="100"
-              required
-            />
-            <input
-              aria-label="Username"
-              placeholder="Username"
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              pattern="[a-zA-Z0-9_]{3,30}"
-              required
-            />
-            <input
-              aria-label="Avatar URL"
-              placeholder="Or paste an image URL (optional)"
-              type="url"
-              value={form.avatarUrl}
-              onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
-              maxLength="500"
-            />
-            <button className="vp-btn" type="submit" disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </button>
+            <label className="vp-field">
+              <small>Full name</small>
+              <input
+                aria-label="Full name"
+                placeholder="Full name"
+                value={form.fullName}
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                minLength="2"
+                maxLength="100"
+                required
+              />
+            </label>
+            <label className="vp-field">
+              <small>Username</small>
+              <input
+                aria-label="Username"
+                placeholder="Username"
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                pattern="[a-zA-Z0-9_]{3,30}"
+                required
+              />
+            </label>
+            <div className="vp-form-actions">
+              <button className="vp-btn" type="submit" disabled={saving}>
+                {saving ? "Saving…" : "Save changes"}
+              </button>
+            </div>
           </div>
         </form>
       )}

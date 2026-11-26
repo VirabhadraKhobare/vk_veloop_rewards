@@ -285,9 +285,26 @@ a.vp-action:hover{transform:translateY(-4px);border-color:var(--c)}a.vp-action:h
 /* ==========================================================================
    Profile avatar picker — upload a picture from your computer / device
    ========================================================================== */
-.vp-form{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
-.vp-form-avatar{display:grid;justify-items:center}
-.vp-form-fields{display:grid;gap:10px}
+.vp-form{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start;padding:22px}
+.vp-form-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.vp-form-head h3{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:1rem;font-weight:800;color:var(--ink)}
+.vp-form-head h3 svg{color:var(--violet)}
+.vp-form-head small{color:var(--muted);font-size:.76rem}
+.vp-form-avatar{display:grid;justify-items:center;gap:12px;align-content:start;border-right:1px solid var(--line);padding-right:22px}
+.vp-form-fields{display:grid;gap:14px;align-content:start}
+.vp-field{display:grid;gap:6px}
+.vp-field small{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vp-field input{padding:12px 14px;font-size:.92rem}
+.vp-form-switch{display:grid;gap:6px;width:100%}
+.vp-form-switch small{font-size:.72rem;color:var(--muted)}
+.vp-form-switch input{padding:10px 12px;font-size:.84rem;border-radius:12px;border:1px dashed var(--line-strong);background:var(--surface-soft)}
+.vp-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.vp-pick-actions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.vp-pick-delete{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:12px;border:1px solid var(--danger);background:var(--danger-bg);color:var(--danger);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:.2s}
+.vp-pick-delete:hover{background:var(--danger);color:#fff;transform:translateY(-2px)}
+.vp-pick-delete:disabled{opacity:.6;cursor:wait}
+.vp-pick-hint{color:var(--muted-2);font-size:.68rem}
+@media(max-width:760px){.vp-form{grid-template-columns:1fr}.vp-form-avatar{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:18px;justify-items:center}}
 .vp-pick-frame{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:var(--surface-soft);border:2px solid var(--line-strong);overflow:hidden;color:var(--muted-2);box-shadow:0 0 0 3px rgba(139,92,246,.12),0 10px 26px rgba(2,6,23,.2)}
 .vp-pick-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .vp-pick-frame.busy::after{content:"";position:absolute;inset:0;background:rgba(7,8,15,.55);backdrop-filter:blur(2px)}

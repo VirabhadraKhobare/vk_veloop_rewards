@@ -79,6 +79,26 @@ router.post(
   },
 );
 
+// ---- avatar delete (remove the profile picture) ----
+router.delete("/me/avatar", requireAuth, async (req, res, next) => {
+  try {
+    const previous = req.user.avatarUrl;
+    // remove the stored file (device uploads) so the uploads folder stays clean
+    if (previous && previous.startsWith("/uploads/avatars/")) {
+      const oldPath = path.join(__dirname, "..", "..", previous);
+      fs.promises.unlink(oldPath).catch(() => {});
+    }
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { avatarUrl: "" } },
+      { new: true, runValidators: true },
+    );
+    return res.status(200).json({ success: true, data: user.toSafeObject() });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // Emails are stored lowercase in the User model (email schema has
 // `lowercase: true`), so normalize on input too: without this, registering
 // "User@Example.com" stores it lowercase, but the duplicate check then
@@ -120,7 +140,19 @@ const profileUpdateSchema = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9_]{3,30}$/),
-  avatarUrl: z.string().trim().url().max(500).or(z.literal("")),
+  // Accept a full https URL (pasted online link) OR a relative
+  // /uploads/avatars/... path (picture chosen from the user's device).
+  avatarUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) =>
+        value === "" ||
+        /^(https?:\/\/)/i.test(value) ||
+        /^\/uploads\/avatars\/[\w.-]+$/i.test(value),
+      { message: "Avatar must be an image URL or an uploaded picture path" },
+    ),
 });
 
 function validationError(res, error) {

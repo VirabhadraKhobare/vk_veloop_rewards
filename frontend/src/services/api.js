@@ -32,6 +32,7 @@ export const authApi = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  removeAvatar: () => api.delete("/auth/me/avatar"),
 };
 
 export const profileApi = {

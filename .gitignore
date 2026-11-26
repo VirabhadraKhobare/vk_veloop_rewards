@@ -21,6 +21,10 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Uploaded avatar images (user files stay on the machine, never in the repo)
+backend/uploads/avatars/*
+!backend/uploads/avatars/.gitkeep
+
 qa-tokens.mjs
 qa-wd-flow.mjs
 qa-wd-verify.mjs
